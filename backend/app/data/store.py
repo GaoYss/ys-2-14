@@ -48,6 +48,8 @@ class TrainingStore:
                 "time": "09:00-11:00",
                 "room": "A-201",
                 "teacher": "张老师",
+                "cancelled": False,
+                "cancel_reason": "",
             }
         ]
         self.attendance = [

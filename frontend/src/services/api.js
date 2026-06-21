@@ -32,6 +32,15 @@ export const api = {
       method: "POST",
       body: JSON.stringify(payload),
     }),
+  cancelSession: (sessionId, payload) =>
+    request(`/schedule/${sessionId}/cancel`, {
+      method: "POST",
+      body: JSON.stringify(payload),
+    }),
+  restoreSession: (sessionId) =>
+    request(`/schedule/${sessionId}/restore`, {
+      method: "POST",
+    }),
   getAttendance: () => request("/attendance"),
   recordAttendance: (payload) =>
     request("/attendance", { method: "POST", body: JSON.stringify(payload) }),

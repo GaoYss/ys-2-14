@@ -76,6 +76,16 @@ export default function App() {
     await refreshAll();
   }
 
+  async function handleCancelSession(sessionId, payload) {
+    await api.cancelSession(sessionId, payload);
+    await refreshAll();
+  }
+
+  async function handleRestoreSession(sessionId) {
+    await api.restoreSession(sessionId);
+    await refreshAll();
+  }
+
   const ActiveIcon = tabs.find((tab) => tab.id === activeTab)?.icon || Users;
 
   return (
@@ -138,6 +148,8 @@ export default function App() {
                 courses={courses}
                 schedule={schedule}
                 onGenerate={handleGenerateSchedule}
+                onCancel={handleCancelSession}
+                onRestore={handleRestoreSession}
               />
             )}
             {activeTab === "attendance" && (

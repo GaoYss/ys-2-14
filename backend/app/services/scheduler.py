@@ -30,6 +30,8 @@ def generate_schedule(class_id=None, days=10):
                     "time": TIME_SLOTS[course_index % len(TIME_SLOTS)],
                     "room": training_class["room"],
                     "teacher": training_class["teacher"],
+                    "cancelled": False,
+                    "cancel_reason": "",
                 }
                 store.schedule.append(session)
                 generated.append(session)
@@ -46,9 +48,17 @@ def enrich_session(session):
         (item for item in store.classes if item["id"] == session["class_id"]), None
     )
     course = next((item for item in store.courses if item["id"] == session["course_id"]), None)
+    attendance_count = sum(
+        1 for item in store.attendance if item["session_id"] == session["id"]
+    )
     return {
         **session,
         "class_name": training_class["name"] if training_class else "未知班级",
         "course_title": course["title"] if course else "未知课程",
         "duration": course["duration"] if course else 0,
+        "attendance_count": attendance_count,
     }
+
+
+def has_attendance(session_id):
+    return any(item["session_id"] == session_id for item in store.attendance)

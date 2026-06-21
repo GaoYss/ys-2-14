@@ -14,11 +14,20 @@ def list_attendance():
 @attendance_bp.post("")
 def record_attendance():
     payload = request.get_json() or {}
+    session_id = int(payload.get("session_id", 0))
+
+    session = next((item for item in store.schedule if item["id"] == session_id), None)
+    if not session:
+        return jsonify({"error": "课次不存在"}), 404
+
+    if session.get("cancelled"):
+        return jsonify({"error": "已取消的课次无法进行考勤"}), 400
+
     existing = next(
         (
             item
             for item in store.attendance
-            if item["session_id"] == int(payload.get("session_id", 0))
+            if item["session_id"] == session_id
             and item["student_id"] == int(payload.get("student_id", 0))
         ),
         None,
@@ -30,7 +39,7 @@ def record_attendance():
 
     record = {
         "id": store.next_id("attendance"),
-        "session_id": int(payload.get("session_id", 0)),
+        "session_id": session_id,
         "student_id": int(payload.get("student_id", 0)),
         "status": payload.get("status", "present"),
     }
